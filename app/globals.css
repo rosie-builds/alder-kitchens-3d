@@ -47,10 +47,13 @@ section{padding:90px 5vw}.eyebrow{display:block;text-align:center;font-size:11px
 .amap{position:relative;width:100%;height:420px;border-radius:26px;overflow:hidden;box-shadow:0 20px 40px -20px #2a1a1244;background:#ecdfc8;z-index:0;isolation:isolate}
 .amap-c{position:absolute;inset:0}
 .amap-load{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mut);background:#ecdfc8}
-.leaflet-container{font:13px/1.4 var(--sans),system-ui,sans-serif;background:#ecdfc8}
+.leaflet-container{font:13px/1.4 var(--sans),system-ui,sans-serif;background:#f1e8d8}
+.amap .leaflet-tile-pane{opacity:.72;filter:grayscale(.6) sepia(.18) brightness(1.05) saturate(.85)}
 .am-ico{background:none;border:0}
 .am-dot{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:#a76a3a;border:3px solid #fffaf3;box-shadow:0 2px 8px #2a1a1266;transition:transform .2s,background .2s;cursor:pointer}
 .am-lab{position:absolute;left:23px;top:9px;transform:translateY(-50%);white-space:nowrap;background:#fffaf3f2;color:#2a1a12;font-size:11px;font-weight:600;letter-spacing:.01em;padding:4px 9px;border-radius:99px;border:1px solid #e3d9cb;box-shadow:0 2px 8px #2a1a1233;pointer-events:none;transition:.2s}
+.amap.low .am-ico .am-lab{opacity:0;visibility:hidden}
+.amap.low .am-ico.on .am-lab,.amap.low .am-ico.hover .am-lab{opacity:1;visibility:visible}
 .am-ico.mini .am-dot{width:14px;height:14px;border-width:2.5px}
 .am-ico.mini .am-lab{left:19px;top:7px;font-size:10px}
 .am-ico.on .am-dot,.am-ico.hover .am-dot{background:#2a1a12;transform:scale(1.35)}

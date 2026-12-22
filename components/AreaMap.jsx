@@ -3,8 +3,8 @@ import {useEffect,useRef,useState} from 'react'
 
 /* Real interactive map: Leaflet (self-hosted in /public/leaflet) + CARTO light tiles on OpenStreetMap data.
    No API key. Leaflet itself is only fetched once the section is about to be seen. */
-const TILE='https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>'
+const TILE='https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
 
 let lib=null
 function loadLeaflet(){
@@ -28,7 +28,7 @@ function loadLeaflet(){
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 
 export default function AreaMap({points,active=-1,hover=-1,onPick}){
-  const box=useRef(null),map=useRef(null),marks=useRef([]),started=useRef(false),first=useRef(true)
+  const box=useRef(null),map=useRef(null),marks=useRef([]),started=useRef(false)
   const pick=useRef(onPick);pick.current=onPick
   const act=useRef(active),hov=useRef(hover)
   const [status,setStatus]=useState('idle')
@@ -55,7 +55,7 @@ export default function AreaMap({points,active=-1,hover=-1,onPick}){
         if(dead||!box.current)return
         const m=L.map(box.current,{scrollWheelZoom:false,dragging:!L.Browser.mobile,zoomControl:true,attributionControl:true,center:[-31.96,115.87],zoom:11})
         map.current=m
-        L.tileLayer(TILE,{attribution:ATTR,subdomains:'abcd',maxZoom:19,detectRetina:true}).addTo(m)
+        L.tileLayer(TILE,{attribution:ATTR,maxZoom:19,detectRetina:false}).addTo(m)
         const all=[]
         points.forEach((p,i)=>{
           const icon=L.divIcon({className:`am-ico${p.mini?' mini':''}`,html:`<span class="am-dot"></span><span class="am-lab">${esc(p.n)}</span>`,iconSize:[18,18],iconAnchor:[9,9]})
@@ -66,7 +66,9 @@ export default function AreaMap({points,active=-1,hover=-1,onPick}){
           all.push([p.lat,p.lng])
         })
         if(all.length)m.fitBounds(all,{padding:[36,36]})
-        m.on('popupopen',e=>{const c=e.popup.getElement();if(c)c.classList.add('am-pop-open')})
+        const zc=()=>{const w=box.current&&box.current.closest('.amap');if(w)w.classList.toggle('low',m.getZoom()<11.5)}
+m.on('zoomend',zc)
+        zc()
         paint()
         setStatus('ready')
         setTimeout(()=>{if(map.current)map.current.invalidateSize()},250)
@@ -97,7 +99,6 @@ export default function AreaMap({points,active=-1,hover=-1,onPick}){
     paint()
     const p=points.find(x=>x.idx===active)
     if(!p||!map.current)return
-    if(first.current){first.current=false;return}
     map.current.flyTo([p.lat,p.lng],Math.max(map.current.getZoom(),13),{duration:.9})
     const mk=marks.current[points.indexOf(p)]
     if(mk&&!mk.isPopupOpen())mk.openPopup()
